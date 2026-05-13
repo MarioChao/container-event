@@ -1,0 +1,32 @@
+{
+  "name": "container-event",
+  "tree": {
+    "$className": "DataModel",
+
+    "ReplicatedStorage": {
+      "Modules": {
+        "$className": "Folder",
+        "$ignoreUnknownInstances": true,
+
+        "ContainerEvent": {
+          "$path": "src/ContainerEvent"
+        }
+      }
+    },
+
+    "ServerScriptService": {
+      "Scripts": {
+        "$path": "src/TestPlace/ServerScriptService/Scripts",
+        "$ignoreUnknownInstances": true
+      }
+    },
+
+    "Workspace": {
+      "_Instances": {
+        "$path": "src/TestPlace/Workspace/_Instances",
+        "$ignoreUnknownInstances": true
+      }
+    }
+  },
+  "globIgnorePaths": ["**/wally.toml"]
+}

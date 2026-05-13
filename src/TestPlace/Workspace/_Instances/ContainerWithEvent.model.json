@@ -1,0 +1,25 @@
+{
+    "className": "Folder",
+    "children": [
+        {
+            "name": "ContainerEventConfig",
+            "className": "Configuration",
+            "properties": {
+                "Tags": ["ContainerEventConfig"],
+                "Attributes": {
+                    "Part_ByTouch": {"Bool": false},
+                    "Player_ByClick": {"Bool": true},
+                    "Player_ByProximityPrompt": {"Bool": true},
+                    "Player_ByTouch": {"Bool": false},
+                    "Tool_ByTouch": {"Bool": true}
+                }
+            }
+        },
+        {
+            "className": "ClickDetector"
+        },
+        {
+            "className": "ProximityPrompt"
+        }
+    ]
+}

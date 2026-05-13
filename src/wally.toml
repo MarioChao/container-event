@@ -1,0 +1,14 @@
+[package]
+name = "mariochao/container-event"
+description = "Create custom interaction events from basic configs."
+
+version = "0.0.0"
+license = "MIT"
+authors = ["Mario Chao"]
+realm = "shared"
+registry = "https://github.com/UpliftGames/wally-index"
+repository = "https://github.com/MarioChao/container-event"
+
+exclude = ["TestPlace"]
+
+[dependencies]
