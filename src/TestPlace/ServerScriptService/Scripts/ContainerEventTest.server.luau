@@ -20,19 +20,19 @@ local ContainerEvent = require(_Modules:WaitForChild("ContainerEvent"))
 ----- Main -----
 
 local function main()
-    local eventTable = ContainerEvent.getEventSignalTableFromContainer(workspace._Instances.ContainerWithEvent, 5)
-    if eventTable then
-        eventTable.partInteracted:Connect(function(part: BasePart)
+    local eventSignals = ContainerEvent.getEventSignalTableFromContainer(workspace._Instances.ContainerWithEvent, 5)
+    if eventSignals then
+        eventSignals.partInteracted:Connect(function(part: BasePart)
             print(`Part interacted: {part}`)
         end)
-        eventTable.playerInteracted:Connect(function(player: Player)
-            print(`Part interacted: {player}`)
+        eventSignals.playerInteracted:Connect(function(player: Player)
+            print(`Player interacted: {player}`)
         end)
-        eventTable.toolInteracted:Connect(function(tool: Tool)
+        eventSignals.toolInteracted:Connect(function(tool: Tool)
             print(`Tool interacted: {tool}`)
         end)
     else
-        warn("[Container Event Test]: Event table not found!")
+        warn("[Container Event Test]: Event signal table not found!")
     end
 end
 

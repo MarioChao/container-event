@@ -2,7 +2,7 @@
 name = "mariochao/container-event"
 description = "Create custom interaction events from basic configs."
 
-version = "0.0.0"
+version = "0.0.1"
 license = "MIT"
 authors = ["Mario Chao"]
 realm = "shared"
@@ -12,3 +12,5 @@ repository = "https://github.com/MarioChao/container-event"
 exclude = ["TestPlace"]
 
 [dependencies]
+
+ContainerMechanic = "mariochao/container-mechanic@0.0.0"

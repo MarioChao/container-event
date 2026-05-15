@@ -5,7 +5,7 @@
 
     "ReplicatedStorage": {
       "Modules": {
-        "$className": "Folder",
+        "$path": "src/Packages",
         "$ignoreUnknownInstances": true,
 
         "ContainerEvent": {

@@ -5,8 +5,13 @@
 
 ---------- Services ----------
 
-local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
+
+
+---------- Imports ----------
+
+local _Modules = script.Parent.Parent
+local ContainerMechanic = require(_Modules:WaitForChild("ContainerMechanic"))
 
 
 ---------- Types ----------
@@ -61,18 +66,16 @@ Globals.container_descendentRemovingConnection = {} :: {[Instance]: RBXScriptCon
 
 local getAttributeAssertType
 
-local getConfigFromConfigInstance
-local createEventsFromConfig
+local getConfigFromInstance
+
+local setUpContainer
 local createEventObject
 local setUpPlayerActionEvents
 local setUpTouchEvents
 
-local getEventSignalTableFromContainer
-
-local onObjectTagged
-
-local onObjectRemoved
 local cleanUpContainer
+
+local getEventSignalTableFromContainer
 
 
 ----- Attributes -----
@@ -90,9 +93,9 @@ getAttributeAssertType = function(object: Instance, attributeName: string, expec
 end
 
 
------ Events -----
+----- Get config -----
 
-getConfigFromConfigInstance = function(configInstance: Instance): ContainerEventConfig
+getConfigFromInstance = function(configInstance: Instance): ContainerEventConfig
     local result = {
         part_byTouch = getAttributeAssertType(configInstance, "Part_ByTouch", "boolean") == true,
         player_byClick = getAttributeAssertType(configInstance, "Player_ByClick", "boolean") == true,
@@ -103,7 +106,10 @@ getConfigFromConfigInstance = function(configInstance: Instance): ContainerEvent
     return result
 end
 
-createEventsFromConfig = function(config: ContainerEventConfig, configContainer: Instance)
+
+----- Set up -----
+
+setUpContainer = function(container: Instance, config: ContainerEventConfig)
     -- Create event instances
     local eventType_event = {
         partInteracted = createEventObject(),
@@ -112,33 +118,33 @@ createEventsFromConfig = function(config: ContainerEventConfig, configContainer:
     }
 
     -- Store event instances and signals
-    Globals.container_eventType_event[configContainer] = eventType_event
-    Globals.container_eventSignalTable[configContainer] = {
+    Globals.container_eventType_event[container] = eventType_event
+    Globals.container_eventSignalTable[container] = {
         partInteracted = eventType_event.partInteracted.Event,
         playerInteracted = eventType_event.playerInteracted.Event,
         toolInteracted = eventType_event.toolInteracted.Event,
     }
 
     -- Set up events
-    setUpPlayerActionEvents(config, configContainer, eventType_event.playerInteracted)
-    setUpTouchEvents(config, configContainer, eventType_event)
+    setUpPlayerActionEvents(container, config, eventType_event.playerInteracted)
+    setUpTouchEvents(container, config, eventType_event)
 end
 
 createEventObject = function()
     return Instance.new("BindableEvent")
 end
 
-setUpPlayerActionEvents = function(config: ContainerEventConfig, configContainer: Instance, playerInteractedEvent: BindableEvent)
+setUpPlayerActionEvents = function(container: Instance, config: ContainerEventConfig, playerInteractedEvent: BindableEvent)
     -- Click
     if config.player_byClick then
-        local clickDetector = configContainer:FindFirstChildWhichIsA("ClickDetector")
+        local clickDetector = container:FindFirstChildWhichIsA("ClickDetector")
         if not clickDetector then
-            warn(`[Container Event]: No click detector found under container '{configContainer}'!`)
+            warn(`[Container Event]: No click detector found under container '{container}'!`)
         else
-            if Globals.container_playerClickConnection[configContainer] then
-                Globals.container_playerClickConnection[configContainer]:Disconnect()
+            if Globals.container_playerClickConnection[container] then
+                Globals.container_playerClickConnection[container]:Disconnect()
             end
-            Globals.container_playerClickConnection[configContainer] = (
+            Globals.container_playerClickConnection[container] = (
                 clickDetector.MouseClick:Connect(function(player: Player)
                     playerInteractedEvent:Fire(player)
                 end)
@@ -148,14 +154,14 @@ setUpPlayerActionEvents = function(config: ContainerEventConfig, configContainer
 
     -- Proximity prompt
     if config.player_byProximityPrompt then
-        local proximityPrompt = configContainer:FindFirstChildWhichIsA("ProximityPrompt")
+        local proximityPrompt = container:FindFirstChildWhichIsA("ProximityPrompt")
         if not proximityPrompt then
-            warn(`[Container Event]: No proximity prompt found under container '{configContainer}'!`)
+            warn(`[Container Event]: No proximity prompt found under container '{container}'!`)
         else
-            if Globals.container_playerProximityPromptConnection[configContainer] then
-                Globals.container_playerProximityPromptConnection[configContainer]:Disconnect()
+            if Globals.container_playerProximityPromptConnection[container] then
+                Globals.container_playerProximityPromptConnection[container]:Disconnect()
             end
-            Globals.container_playerProximityPromptConnection[configContainer] = (
+            Globals.container_playerProximityPromptConnection[container] = (
                 proximityPrompt.Triggered:Connect(function(player: Player)
                     playerInteractedEvent:Fire(player)
                 end)
@@ -164,7 +170,7 @@ setUpPlayerActionEvents = function(config: ContainerEventConfig, configContainer
     end
 end
 
-setUpTouchEvents = function(config: ContainerEventConfig, configContainer: Instance, eventType_event: ContainerEventObjectTable)
+setUpTouchEvents = function(container: Instance, config: ContainerEventConfig, eventType_event: ContainerEventObjectTable)
     -- Touched event
     local function onTouched(part: BasePart)
         -- Check player
@@ -191,24 +197,24 @@ setUpTouchEvents = function(config: ContainerEventConfig, configContainer: Insta
     end
 
     -- Clear existing connections
-    if Globals.container_part_touchedConnection[configContainer] then
-        for _, connection in Globals.container_part_touchedConnection[configContainer] do
+    if Globals.container_part_touchedConnection[container] then
+        for _, connection in Globals.container_part_touchedConnection[container] do
             connection:Disconnect()
         end
     end
-    if Globals.container_descendentAddedConnection[configContainer] then
-        Globals.container_descendentAddedConnection[configContainer]:Disconnect()
+    if Globals.container_descendentAddedConnection[container] then
+        Globals.container_descendentAddedConnection[container]:Disconnect()
     end
-    if Globals.container_descendentRemovingConnection[configContainer] then
-        Globals.container_descendentRemovingConnection[configContainer]:Disconnect()
+    if Globals.container_descendentRemovingConnection[container] then
+        Globals.container_descendentRemovingConnection[container]:Disconnect()
     end
 
     -- Initialize new connections
     local part_connection = {}
-    Globals.container_part_touchedConnection[configContainer] = part_connection
+    Globals.container_part_touchedConnection[container] = part_connection
 
     -- Descendant part events
-    local function onDescendantAdded(part: BasePart)    
+    local function onDescendantAdded(part: BasePart)
         part_connection[part] = part.Touched:Connect(onTouched)
     end
     local function onDescendantRemoved(part: BasePart)
@@ -219,22 +225,22 @@ setUpTouchEvents = function(config: ContainerEventConfig, configContainer: Insta
     end
 
     -- Connect events
-    local descendants = configContainer:GetDescendants()
-    table.insert(descendants, configContainer)
+    local descendants = container:GetDescendants()
+    table.insert(descendants, container)
     for _, object in descendants do
         if object:IsA("BasePart") then
             onDescendantAdded(object)
         end
     end
-    Globals.container_descendentAddedConnection[configContainer] = (
-        configContainer.DescendantAdded:Connect(function(object: Instance)
+    Globals.container_descendentAddedConnection[container] = (
+        container.DescendantAdded:Connect(function(object: Instance)
             if object:IsA("BasePart") then
                 onDescendantAdded(object)
             end
         end)
     )
-    Globals.container_descendentRemovingConnection[configContainer] = (
-        configContainer.DescendantRemoving:Connect(function(object: Instance)
+    Globals.container_descendentRemovingConnection[container] = (
+        container.DescendantRemoving:Connect(function(object: Instance)
             if object:IsA("BasePart") then
                 onDescendantRemoved(object)
             end
@@ -243,71 +249,7 @@ setUpTouchEvents = function(config: ContainerEventConfig, configContainer: Insta
 end
 
 
------ Getters -----
-
-getEventSignalTableFromContainer = function(container: Instance, timeout: number): ContainerEventSignalTable?
-    local result = Globals.container_eventSignalTable[container]
-    local startTime = time()
-    while not result do
-        if time() - startTime > timeout then
-            break
-        end
-        task.wait()
-        result = Globals.container_eventSignalTable[container]
-    end
-    return result
-end
-
-
------ Tagged objects -----
-
-onObjectTagged = function(object: Instance)
-    -- Validate parent container
-    local configContainer = object.Parent
-    if not configContainer then
-        warn(`[Container Event]: Unable to find parent container for config instance '{object}'.`)
-        return
-    end
-
-    -- Clean up existing container
-    if Globals.configInstance_container[object] then
-        cleanUpContainer(Globals.configInstance_container[object])
-    end
-    Globals.configInstance_container[object] = configContainer
-
-    -- Create events
-    local config = getConfigFromConfigInstance(object)
-    createEventsFromConfig(config, configContainer)
-
-    -- Parent changed
-    if Globals.configInstance_parentChangedConnection[object] then
-        Globals.configInstance_parentChangedConnection[object]:Disconnect()
-    end
-    Globals.configInstance_parentChangedConnection[object] = (
-        object:GetPropertyChangedSignal("Parent"):Connect(function()
-            cleanUpContainer(configContainer)
-            configContainer = object.Parent
-            if configContainer then
-                createEventsFromConfig(config, configContainer)
-            end
-        end)
-    )
-end
-
-
------ Removed objects -----
-
-onObjectRemoved = function(object: Instance)
-    local configContainer = Globals.configInstance_container[object]
-    if configContainer then
-        cleanUpContainer(configContainer)
-    end
-    Globals.configInstance_container[object] = nil
-    if Globals.configInstance_parentChangedConnection[object] then
-        Globals.configInstance_parentChangedConnection[object]:Disconnect()
-    end
-    Globals.configInstance_parentChangedConnection[object] = nil
-end
+----- Clean up -----
 
 cleanUpContainer = function(container: Instance)
     -- Clear bindable events
@@ -353,17 +295,30 @@ cleanUpContainer = function(container: Instance)
 end
 
 
+----- Getters -----
+
+getEventSignalTableFromContainer = function(container: Instance, timeout: number): ContainerEventSignalTable?
+    local result = Globals.container_eventSignalTable[container]
+    local startTime = time()
+    while not result do
+        if time() - startTime > timeout then
+            break
+        end
+        task.wait()
+        result = Globals.container_eventSignalTable[container]
+    end
+    return result
+end
+
+
 ----- Main -----
 
 local function main()
-    local initialTagged = CollectionService:GetTagged(Constants.eventConfigTagName)
-    task.defer(function()
-        for _, object in initialTagged do
-            task.defer(onObjectTagged, object)
-        end
-    end)
-    CollectionService:GetInstanceAddedSignal(Constants.eventConfigTagName):Connect(onObjectTagged)
-    CollectionService:GetInstanceRemovedSignal(Constants.eventConfigTagName):Connect(onObjectRemoved)
+    local mechanic = ContainerMechanic.new(Constants.eventConfigTagName)
+    mechanic:setFunction_getConfigFromInstance(getConfigFromInstance)
+    mechanic:setFunction_setUpContainer(setUpContainer)
+    mechanic:setFunction_cleanUpContainer(cleanUpContainer)
+    mechanic:run()
 end
 
 

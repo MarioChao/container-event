@@ -1,5 +1,5 @@
 {
-    "className": "Folder",
+    "className": "Part",
     "children": [
         {
             "name": "ContainerEventConfig",
